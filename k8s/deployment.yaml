@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tinyasr-stt
+  namespace: speech-models
+spec:
+  strategy: {type: Recreate}
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels: {app: tinyasr-stt}
+  template:
+    metadata:
+      labels: {app: tinyasr-stt}
+    spec:
+      nodeSelector: {kubernetes.io/arch: amd64}
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      imagePullSecrets:
+        - name: ghcr-secret
+      containers:
+        - name: tinyasr
+          image: ghcr.io/dealwallet1/tinyasr-stt:c2e03f2-1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {name: http, containerPort: 8080}
+          resources:
+            requests: {cpu: 500m, memory: 512Mi, ephemeral-storage: 256Mi}
+            limits: {cpu: "2", memory: 1536Mi, ephemeral-storage: 1Gi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: scratch, mountPath: /tmp}
+          startupProbe:
+            httpGet: {port: http, path: /readyz}
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            httpGet: {port: http, path: /readyz}
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: {port: http, path: /livez}
+            periodSeconds: 20
+            timeoutSeconds: 5
+      volumes:
+        - name: scratch
+          emptyDir: {sizeLimit: 512Mi}
