@@ -25,7 +25,7 @@ spec:
         - name: ghcr-secret
       containers:
         - name: tinyasr
-          image: ghcr.io/dealwallet1/tinyasr-stt:c2e03f2-1
+          image: ghcr.io/dealwallet1/tinyasr-stt:c2e03f2-1@sha256:c9c8099759f311d67fc58ae42487e8422c28782238441142b878fec64147c3ea
           imagePullPolicy: IfNotPresent
           ports:
             - {name: http, containerPort: 8080}
