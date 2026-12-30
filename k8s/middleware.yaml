@@ -1,0 +1,9 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: tinyasr-stt-auth
+  namespace: speech-models
+spec:
+  basicAuth:
+    secret: tinyasr-stt-auth
+    removeHeader: true
