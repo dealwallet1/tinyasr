@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: tinyasr-stt-service
+  namespace: speech-models
+spec:
+  type: ClusterIP
+  selector: {app: tinyasr-stt}
+  ports:
+    - {name: http, port: 8080, targetPort: http}
